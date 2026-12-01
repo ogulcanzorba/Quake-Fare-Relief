@@ -3,7 +3,7 @@ import logging
 import re
 from dataclasses import dataclass
 
-from playwright.async_api import async_playwright
+import httpx
 
 logger = logging.getLogger(__name__)
 
@@ -105,33 +105,40 @@ def _parse_page_html(html: str) -> list[ProviderFare]:
     return fares
 
 
+def build_http_client() -> httpx.AsyncClient:
+    return httpx.AsyncClient(
+        timeout=20.0, headers={"User-Agent": USER_AGENT}, follow_redirects=True
+    )
+
+
 async def fetch_route_fares(
     origin_slug: str,
     destination_slug: str,
     transport_type: str,
+    client: httpx.AsyncClient | None = None,
 ) -> list[ProviderFare]:
     """Scrape real, live per-provider starting fares for a route from obilet.com.
 
-    transport_type must be "bus" or "flight". Raises ObiletScraperError on any
-    failure — callers must not fabricate a price when this fails."""
+    The `ob = {... page: {...}}` data block is server-rendered, so a plain HTTP
+    GET is enough — no headless browser needed. transport_type must be "bus" or
+    "flight". Raises ObiletScraperError on any failure — callers must not
+    fabricate a price when this fails."""
     segment = TRANSPORT_SEGMENTS.get(transport_type)
     if segment is None:
         raise ValueError(f"Beklenmeyen transport_type: {transport_type!r}")
 
     url = f"{BASE_URL}/{segment}/{origin_slug}-{destination_slug}"
 
+    owns_client = client is None
+    client = client or build_http_client()
     try:
-        async with async_playwright() as playwright:
-            browser = await playwright.chromium.launch(headless=True)
-            try:
-                page = await browser.new_page(user_agent=USER_AGENT)
-                await page.goto(url, wait_until="networkidle", timeout=45000)
-                html = await page.content()
-            finally:
-                await browser.close()
-    except ObiletScraperError:
-        raise
-    except Exception as exc:  # Playwright raises its own broad error hierarchy
-        raise ObiletScraperError(f"obilet.com sayfası yüklenemedi ({url}): {exc}") from exc
+        try:
+            response = await client.get(url)
+            response.raise_for_status()
+        except httpx.HTTPError as exc:
+            raise ObiletScraperError(f"obilet.com sayfası yüklenemedi ({url}): {exc}") from exc
+    finally:
+        if owns_client:
+            await client.aclose()
 
-    return _parse_page_html(html)
+    return _parse_page_html(response.text)

@@ -12,7 +12,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`)
   if (!response.ok) {
-    throw new Error(`API isteği başarısız oldu (${response.status}): ${path}`)
+    throw new Error(`API request failed (${response.status}): ${path}`)
   }
   return (await response.json()) as T
 }
@@ -24,7 +24,7 @@ async function sendJson<T>(path: string, method: "POST" | "DELETE", body?: unkno
     body: body ? JSON.stringify(body) : undefined,
   })
   if (!response.ok) {
-    throw new Error(`API isteği başarısız oldu (${response.status}): ${path}`)
+    throw new Error(`API request failed (${response.status}): ${path}`)
   }
   return (await response.json()) as T
 }

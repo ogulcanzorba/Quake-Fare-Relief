@@ -13,3 +13,23 @@ body {
 #root {
   min-height: 100svh;
 }
+
+/* Live feed: a newly arrived earthquake row slides in and flashes, then
+   settles to its normal background (no `to` keyframe = element's own style). */
+@keyframes feed-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+    background-color: rgb(253 224 71 / 0.55);
+  }
+}
+
+.feed-row-enter {
+  animation: feed-row-enter 1.6s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-row-enter {
+    animation: none;
+  }
+}

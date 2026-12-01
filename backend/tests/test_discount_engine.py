@@ -70,7 +70,7 @@ def test_evaluate_route_not_eligible_when_earthquake_too_old():
 
 
 def test_evaluate_route_not_eligible_below_magnitude_threshold():
-    weak_quake = _quake(magnitude=2.0)
+    weak_quake = _quake(magnitude=5.9)
     result = evaluate_route(MALATYA_ROUTE, [weak_quake], now=NOW)
 
     assert result.eligible is False

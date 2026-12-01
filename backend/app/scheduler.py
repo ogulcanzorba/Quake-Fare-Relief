@@ -1,12 +1,18 @@
+import asyncio
 import datetime as dt
 import logging
+from itertools import product
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 from app.config import get_settings
 from app.db import SessionLocal
 from app.ingestion.afad_client import AfadClientError, fetch_recent_earthquakes
-from app.ingestion.obilet_scraper import ObiletScraperError, fetch_route_fares
+from app.ingestion.obilet_scraper import (
+    ObiletScraperError,
+    build_http_client,
+    fetch_route_fares,
+)
 from app.repository import insert_fare_snapshot, upsert_earthquakes
 from app.routes_config import ROUTES, TRANSPORT_TYPES
 
@@ -33,14 +39,19 @@ async def refresh_earthquakes() -> None:
 async def refresh_fares() -> None:
     """Scrape real, current fares for every configured route/transport_type.
     A failure on one route/transport_type is logged and skipped — it never
-    causes another route's real data to be replaced with anything fabricated."""
+    causes another route's real data to be replaced with anything fabricated.
+    Requests go out sequentially over one shared connection, with a pause between
+    them, to keep the load on obilet.com light."""
+    delay_seconds = get_settings().fare_request_delay_seconds
     db = SessionLocal()
     try:
-        for route in ROUTES:
-            for transport_type in TRANSPORT_TYPES:
+        async with build_http_client() as client:
+            for index, (route, transport_type) in enumerate(product(ROUTES, TRANSPORT_TYPES)):
+                if index > 0:
+                    await asyncio.sleep(delay_seconds)
                 try:
                     fares = await fetch_route_fares(
-                        route.origin_slug, route.destination_slug, transport_type
+                        route.origin_slug, route.destination_slug, transport_type, client=client
                     )
                 except ObiletScraperError:
                     logger.exception(

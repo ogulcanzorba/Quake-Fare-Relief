@@ -1,0 +1,84 @@
+{
+  "model": "RandomForestRegressor",
+  "trained_at_utc": "2026-11-30T14:50:36+00:00",
+  "sklearn_version": "1.5.2",
+  "hyperparameters": {
+    "n_estimators": 200,
+    "max_depth": 6,
+    "random_state": 42
+  },
+  "features": [
+    "magnitude",
+    "depth_km",
+    "distance_km",
+    "recency_hours"
+  ],
+  "training_data": {
+    "kind": "synthetic, labelled by a transparent domain rule plus noise",
+    "n_samples": 5000,
+    "test_size": 0.2,
+    "random_state": 42,
+    "label_noise_std": 0.03,
+    "rule_weights": {
+      "magnitude": 0.5,
+      "depth_km": 0.15,
+      "distance_km": 0.2,
+      "recency_hours": 0.15
+    },
+    "feature_ranges": {
+      "magnitude": [
+        3.0,
+        7.5
+      ],
+      "depth_km": [
+        1.0,
+        60.0
+      ],
+      "distance_km": [
+        0.0,
+        300.0
+      ],
+      "recency_hours": [
+        0.0,
+        96.0
+      ]
+    }
+  },
+  "test_metrics": {
+    "r2": 0.9349,
+    "mae": 0.0337,
+    "note": "Test labels come from the same rule: this measures imitation, not real-world validity."
+  },
+  "rule_fidelity": {
+    "mae_vs_noise_free_rule": 0.0242,
+    "max_abs_error_vs_rule": 0.1101,
+    "signed_error_by_rule_band": {
+      "0.0-0.2": {
+        "n": 192,
+        "mean_signed_error": 0.0179
+      },
+      "0.2-0.4": {
+        "n": 415,
+        "mean_signed_error": 0.0039
+      },
+      "0.4-0.6": {
+        "n": 324,
+        "mean_signed_error": -0.0059
+      },
+      "0.6-0.8": {
+        "n": 68,
+        "mean_signed_error": -0.0318
+      },
+      "0.8-1.0": {
+        "n": 1,
+        "mean_signed_error": -0.0746
+      }
+    }
+  },
+  "feature_importances": {
+    "magnitude": 0.6858,
+    "depth_km": 0.0799,
+    "distance_km": 0.1519,
+    "recency_hours": 0.0824
+  }
+}

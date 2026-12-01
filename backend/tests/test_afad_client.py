@@ -1,3 +1,5 @@
+import datetime as dt
+
 import httpx
 import pytest
 
@@ -57,6 +59,8 @@ async def test_fetch_recent_earthquakes_parses_and_filters_by_magnitude():
     assert earthquakes[0].event_id == "724117"
     assert earthquakes[0].province == "İzmir"
     assert earthquakes[0].magnitude == 4.8
+    # AFAD's `date` is UTC; we store naive Turkey local time (UTC+3).
+    assert earthquakes[0].occurred_at == dt.datetime(2026, 7, 28, 3, 12, 35)
 
 
 @pytest.mark.asyncio

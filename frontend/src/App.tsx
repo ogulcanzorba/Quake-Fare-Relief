@@ -3,6 +3,7 @@ import { api } from "./api/client"
 import { DiscountPanel } from "./components/DiscountPanel"
 import { EarthquakeMap } from "./components/EarthquakeMap"
 import { FareTable } from "./components/FareTable"
+import { LiveQuakeFeed } from "./components/LiveQuakeFeed"
 import { RouteSelector } from "./components/RouteSelector"
 import { TestPanel } from "./components/TestPanel"
 import type {
@@ -114,15 +115,18 @@ function App() {
 
   const selectedRoute = routes.find((route) => route.id === selectedRouteId) ?? null
   const selectedDiscount = selectedRouteId ? (discountsByRoute[selectedRouteId] ?? null) : null
+  const selectedLocalQuakes = selectedRoute
+    ? earthquakes.filter((eq) => eq.province === selectedRoute.origin_city)
+    : []
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 p-6 text-gray-900 dark:text-gray-100">
+    <div className="mx-auto flex min-h-screen max-w-7xl flex-col gap-6 p-6 text-gray-900 dark:text-gray-100">
       <header>
         <h1 className="text-2xl font-semibold">QuakeFareRelief</h1>
         <p className="text-sm text-gray-500">
-          Deprem sonrası etkilenen şehirlerden çıkış yapan biletlere insani fiyat simülasyonu —
-          canlı AFAD verisi ve gerçek scrape edilmiş bilet fiyatlarıyla. Sayfa her {AUTO_REFRESH_MS / 1000}{" "}
-          saniyede bir otomatik yenilenir.
+          Humanitarian fare simulation for tickets leaving earthquake-affected cities — built on live
+          AFAD earthquake data and real scraped ticket prices. The page refreshes automatically every{" "}
+          {AUTO_REFRESH_MS / 1000} seconds.
         </p>
       </header>
 
@@ -132,19 +136,24 @@ function App() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <div className="h-[420px] lg:col-span-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="h-[460px] lg:col-span-6">
           <EarthquakeMap earthquakes={earthquakes} routes={routes} selectedRouteId={selectedRouteId} />
         </div>
 
-        <div className="lg:col-span-2">
-          <h2 className="mb-2 text-sm font-medium text-gray-500">Rotalar</h2>
+        <div className="lg:col-span-3">
+          <h2 className="mb-2 text-sm font-medium text-gray-500">Routes</h2>
           <RouteSelector
             routes={routes}
             discountsByRoute={discountsByRoute}
+            earthquakes={earthquakes}
             selectedRouteId={selectedRouteId}
             onSelect={setSelectedRouteId}
           />
+        </div>
+
+        <div className="h-[460px] lg:col-span-3">
+          <LiveQuakeFeed earthquakes={earthquakes} />
         </div>
       </div>
 
@@ -154,7 +163,12 @@ function App() {
             {selectedRoute.origin_city} → {selectedRoute.destination_city}
           </h2>
 
-          <DiscountPanel discount={selectedDiscount} explain={explain} />
+          <DiscountPanel
+            discount={selectedDiscount}
+            explain={explain}
+            cityName={selectedRoute.origin_city}
+            localQuakes={selectedLocalQuakes}
+          />
 
           <TestPanel
             routeLabel={`${selectedRoute.origin_city} → ${selectedRoute.destination_city}`}
@@ -163,6 +177,7 @@ function App() {
           />
 
           <FareTable
+            key={`${selectedRoute.id}-${transportType}`}
             fares={fares}
             transportType={transportType}
             onTransportTypeChange={setTransportType}
@@ -172,8 +187,8 @@ function App() {
       )}
 
       <footer className="mt-auto pt-6 text-xs text-gray-400">
-        Eğitim/portfolyo amaçlı bir demodur. Gerçek bilet fiyatlarını etkilemez; sadece obilet.com'dan
-        gerçek zamanlı alınan fiyatlar üzerinden bir simülasyon gösterir.
+        An educational / portfolio demo. It does not change any real ticket prices; it only shows a
+        simulation on top of live fares fetched from obilet.com.
       </footer>
     </div>
   )

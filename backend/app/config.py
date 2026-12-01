@@ -15,6 +15,9 @@ class Settings(BaseSettings):
 
     fare_refresh_interval_minutes: int = 60
     fare_freshness_hours: float = 3.0
+    # Pause between consecutive obilet.com requests in one refresh run, so the
+    # 10 page fetches are spread out instead of hitting the site in a burst.
+    fare_request_delay_seconds: float = 2.0
 
     frontend_origin: str = "http://localhost:5173"
 

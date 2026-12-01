@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { DISCOUNT_MIN_MAGNITUDE } from "../lib/quake"
 
 interface Props {
   routeLabel: string
@@ -31,15 +32,16 @@ export function TestPanel({ routeLabel, onAddMock, onClearMock }: Props) {
   return (
     <div className="rounded-lg border border-dashed border-amber-400 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950/20">
       <p className="mb-2 text-xs font-medium uppercase tracking-wide text-amber-700 dark:text-amber-500">
-        🧪 Test modu — gerçek AFAD verisi değil
+        🧪 Test mode — not real AFAD data
       </p>
       <p className="mb-3 text-sm text-gray-600 dark:text-gray-400">
-        {routeLabel} için sahte bir deprem enjekte ederek indirim motorunun canlı tepkisini izleyebilirsin.
-        Bu veri diğer kullanıcılarla veya gerçek deprem verisiyle asla karışmaz; istediğin an temizleyebilirsin.
+        Inject a mock earthquake at {routeLabel} to watch the discount engine react live. Discounts
+        start at M{DISCOUNT_MIN_MAGNITUDE.toFixed(1)}. Test events are clearly flagged, never mixed
+        up with real AFAD data, and can be cleared at any time.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-          Büyüklük
+          Magnitude
           <input
             type="number"
             min={1}
@@ -55,14 +57,14 @@ export function TestPanel({ routeLabel, onAddMock, onClearMock }: Props) {
           disabled={busy}
           className="rounded-full bg-amber-600 px-4 py-1.5 text-sm font-medium text-white transition hover:bg-amber-700 disabled:opacity-50"
         >
-          Mock deprem ekle
+          Add mock earthquake
         </button>
         <button
           onClick={runClear}
           disabled={busy}
           className="rounded-full bg-gray-200 px-4 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-300 disabled:opacity-50 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
         >
-          Testi temizle
+          Clear test data
         </button>
       </div>
     </div>

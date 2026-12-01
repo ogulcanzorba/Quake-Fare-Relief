@@ -1,0 +1,174 @@
+{
+  "run_at_utc": "2026-11-30T14:51:35+00:00",
+  "source": "USGS ComCat (earthquake.usgs.gov/fdsnws/event/1), public, no API key",
+  "query": {
+    "format": "geojson",
+    "starttime": "2000-01-01",
+    "minmagnitude": 5,
+    "minlatitude": 35.8,
+    "maxlatitude": 42.2,
+    "minlongitude": 25.6,
+    "maxlongitude": 44.9,
+    "orderby": "time"
+  },
+  "n_events": 283,
+  "n_above_training_magnitude": 1,
+  "scoring": "epicentral: distance_km=0, recency_hours=0; only magnitude and depth vary",
+  "vs_usgs_mmi": {
+    "n": 117,
+    "model": {
+      "rho": 0.773,
+      "p_value": 1.81e-24
+    },
+    "baseline_magnitude_only": {
+      "rho": 0.586,
+      "p_value": 4e-12
+    },
+    "baseline_noise_free_rule": {
+      "rho": 0.793,
+      "p_value": 1.58e-26
+    }
+  },
+  "vs_usgs_pager_alert": {
+    "n": 59,
+    "model": {
+      "rho": 0.707,
+      "p_value": 3.93e-10
+    },
+    "baseline_magnitude_only": {
+      "rho": 0.748,
+      "p_value": 9.47e-12
+    },
+    "mean_urgency_by_level": {
+      "green": {
+        "n": 36,
+        "mean_urgency": 0.603,
+        "mean_discount_percent": 23.1
+      },
+      "yellow": {
+        "n": 14,
+        "mean_urgency": 0.653,
+        "mean_discount_percent": 24.59
+      },
+      "orange": {
+        "n": 5,
+        "mean_urgency": 0.687,
+        "mean_discount_percent": 25.61
+      },
+      "red": {
+        "n": 4,
+        "mean_urgency": 0.712,
+        "mean_discount_percent": 26.37
+      }
+    },
+    "levels_in_increasing_order": true
+  },
+  "top_events_by_mmi": [
+    {
+      "place": "Pazarcik earthquake, Kahramanmaras earthquake sequence",
+      "time_utc": "2023-02-06T01:17:34+00:00",
+      "magnitude": 7.8,
+      "depth_km": 10.0,
+      "mmi": 9.537,
+      "alert": "red",
+      "urgency": 0.765,
+      "discount_percent": 27.94
+    },
+    {
+      "place": "13 km N of Do?anyol, Turkey",
+      "time_utc": "2020-01-24T17:55:14+00:00",
+      "magnitude": 6.7,
+      "depth_km": 10.0,
+      "mmi": 9.329,
+      "alert": "orange",
+      "urgency": 0.749,
+      "discount_percent": 27.48
+    },
+    {
+      "place": "13 km N of Bingöl, Turkey",
+      "time_utc": "2003-05-01T00:27:04+00:00",
+      "magnitude": 6.4,
+      "depth_km": 10.0,
+      "mmi": 9.049,
+      "alert": null,
+      "urgency": 0.745,
+      "discount_percent": 27.36
+    },
+    {
+      "place": "10 km WSW of Bigadiç, Turkey",
+      "time_utc": "2025-08-10T16:53:47+00:00",
+      "magnitude": 6.1,
+      "depth_km": 10.0,
+      "mmi": 9.023,
+      "alert": "orange",
+      "urgency": 0.656,
+      "discount_percent": 24.68
+    },
+    {
+      "place": "Elbistan earthquake, Kahramanmaras earthquake sequence",
+      "time_utc": "2023-02-06T10:24:48+00:00",
+      "magnitude": 7.5,
+      "depth_km": 7.432,
+      "mmi": 8.963,
+      "alert": "red",
+      "urgency": 0.768,
+      "discount_percent": 28.03
+    },
+    {
+      "place": "27 km NNE of Van, Turkey",
+      "time_utc": "2011-10-23T10:41:23+00:00",
+      "magnitude": 7.1,
+      "depth_km": 18.0,
+      "mmi": 8.909,
+      "alert": null,
+      "urgency": 0.73,
+      "discount_percent": 26.9
+    },
+    {
+      "place": "2 km NNW of Uzunba?, Turkey",
+      "time_utc": "2023-02-20T17:04:29+00:00",
+      "magnitude": 6.3,
+      "depth_km": 16.0,
+      "mmi": 8.906,
+      "alert": "red",
+      "urgency": 0.701,
+      "discount_percent": 26.04
+    },
+    {
+      "place": "5 km S of Plomári, Greece",
+      "time_utc": "2017-06-12T12:28:39+00:00",
+      "magnitude": 6.3,
+      "depth_km": 12.0,
+      "mmi": 8.37,
+      "alert": "yellow",
+      "urgency": 0.715,
+      "discount_percent": 26.44
+    },
+    {
+      "place": "24 km ENE of Nurda??, Turkey",
+      "time_utc": "2023-02-06T01:26:50+00:00",
+      "magnitude": 5.7,
+      "depth_km": 10.0,
+      "mmi": 8.19,
+      "alert": "yellow",
+      "urgency": 0.619,
+      "discount_percent": 23.57
+    },
+    {
+      "place": "7 km SE of Sındırgı, Turkey",
+      "time_utc": "2025-10-27T19:48:28+00:00",
+      "magnitude": 6.0,
+      "depth_km": 8.0,
+      "mmi": 8.059,
+      "alert": "yellow",
+      "urgency": 0.647,
+      "discount_percent": 24.42
+    }
+  ],
+  "limitations": [
+    "Validates the magnitude/depth part of the model only; distance and recency weights are not covered because USGS mmi/alert describe the event, not a specific city.",
+    "USGS magnitudes are mostly Mw; AFAD (used in production) reports ML or Mw.",
+    "PAGER estimates impact (fatalities/losses), which also depends on population and building stock, not just shaking.",
+    "Events above M7.5 are outside the training range and score the same as M7.5 (trees cannot extrapolate)."
+  ]
+}

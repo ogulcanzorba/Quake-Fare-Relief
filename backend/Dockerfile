@@ -5,10 +5,6 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Downloads the Chromium binary plus every system library it needs (fonts,
-# codecs, etc.) - required for the real obilet.com scraper (Playwright).
-RUN playwright install --with-deps chromium
-
 COPY . .
 RUN mkdir -p /app/data
 

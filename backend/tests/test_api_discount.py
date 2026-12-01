@@ -71,6 +71,17 @@ def test_routes_endpoint_lists_configured_routes(client):
     assert "malatya-istanbul" in {route["id"] for route in response.json()}
 
 
+def test_model_info_serves_the_model_card(client):
+    test_client, _ = client
+    response = test_client.get("/model/info")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["training"]["model"] == "RandomForestRegressor"
+    assert "r2" in body["training"]["test_metrics"]
+    assert "rule_fidelity" in body["training"]
+
+
 def test_discount_endpoint_unknown_route_returns_404(client):
     test_client, _ = client
     assert test_client.get("/routes/unknown-route/discount").status_code == 404

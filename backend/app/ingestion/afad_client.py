@@ -22,6 +22,16 @@ def _format(moment: dt.datetime) -> str:
     return moment.strftime("%Y-%m-%dT%H:%M:%S")
 
 
+# AFAD's API speaks UTC: both the start/end query window and each event's `date`
+# are naive UTC (verified against live data). The rest of the app stores naive
+# Turkey local time, so convert at this boundary and nowhere else.
+def _utc_to_turkey_naive(value: str) -> dt.datetime:
+    moment = dt.datetime.fromisoformat(value)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=dt.timezone.utc)
+    return moment.astimezone(TURKEY_TZ).replace(tzinfo=None)
+
+
 def _parse_event(raw: dict) -> EarthquakeData | None:
     try:
         return EarthquakeData(
@@ -34,7 +44,7 @@ def _parse_event(raw: dict) -> EarthquakeData | None:
             depth_km=float(raw["depth"]),
             magnitude=float(raw["magnitude"]),
             magnitude_type=raw.get("type", ""),
-            occurred_at=dt.datetime.fromisoformat(raw["date"]),
+            occurred_at=_utc_to_turkey_naive(raw["date"]),
         )
     except (KeyError, TypeError, ValueError) as exc:
         logger.warning("AFAD kaydı ayrıştırılamadı, atlanıyor: %s (%s)", raw.get("eventID"), exc)
@@ -56,7 +66,7 @@ async def fetch_recent_earthquakes(
     hours = settings.afad_lookback_hours if hours is None else hours
     min_magnitude = settings.afad_min_magnitude if min_magnitude is None else min_magnitude
 
-    now = dt.datetime.now(TURKEY_TZ)
+    now = dt.datetime.now(dt.timezone.utc)  # AFAD's query window is UTC
     start = now - dt.timedelta(hours=hours)
     params = {
         "start": _format(start),

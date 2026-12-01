@@ -1,5 +1,7 @@
 import datetime as dt
+import json
 import uuid
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -15,6 +17,8 @@ from app.ml.discount_engine import (
     explain_urgency_score,
 )
 from app.ml.features import build_features
+from app.ml.train_urgency_model import METRICS_PATH
+from app.ml.validate_urgency_model import VALIDATION_PATH
 from app.repository import (
     delete_test_earthquakes,
     get_latest_fares,
@@ -30,7 +34,7 @@ router = APIRouter()
 def _get_route_or_404(route_id: str):
     route = ROUTES_BY_ID.get(route_id)
     if route is None:
-        raise HTTPException(status_code=404, detail=f"Bilinmeyen rota: {route_id}")
+        raise HTTPException(status_code=404, detail=f"Unknown route: {route_id}")
     return route
 
 
@@ -106,9 +110,9 @@ def get_fares(
     """Latest real scraped fares for a route/transport_type. Returns an empty
     list if nothing fresh enough is available — never a made-up price."""
     if route_id not in ROUTES_BY_ID:
-        raise HTTPException(status_code=404, detail=f"Bilinmeyen rota: {route_id}")
+        raise HTTPException(status_code=404, detail=f"Unknown route: {route_id}")
     if transport_type not in TRANSPORT_TYPES:
-        raise HTTPException(status_code=404, detail=f"Bilinmeyen ulaşım türü: {transport_type}")
+        raise HTTPException(status_code=404, detail=f"Unknown transport type: {transport_type}")
 
     settings = get_settings()
     rows = get_latest_fares(db, route_id, transport_type, settings.fare_freshness_hours)
@@ -130,7 +134,7 @@ def get_discounted_fares(
     applied on top. discount_percent is 0 when the route isn't currently
     eligible — the underlying price is always the real scraped one."""
     if transport_type not in TRANSPORT_TYPES:
-        raise HTTPException(status_code=404, detail=f"Bilinmeyen ulaşım türü: {transport_type}")
+        raise HTTPException(status_code=404, detail=f"Unknown transport type: {transport_type}")
 
     discount = _discount_for_route(db, route_id)
     settings = get_settings()
@@ -144,6 +148,25 @@ def get_discounted_fares(
         )
         for row in rows
     ]
+
+
+def _read_json_report(path: Path) -> dict | None:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+@router.get("/model/info")
+def get_model_info() -> dict:
+    """Model card for the urgency model: offline training metrics (which only
+    show how well it imitates its rule) and, if it has been run, the external
+    validation against real USGS earthquake intensity and impact data."""
+    return {
+        "training": _read_json_report(METRICS_PATH),
+        "external_validation": _read_json_report(VALIDATION_PATH),
+        "how_to_regenerate": {
+            "training": "python -m app.ml.train_urgency_model",
+            "external_validation": "python -m app.ml.validate_urgency_model",
+        },
+    }
 
 
 @router.get("/discount/explain/{route_id}")

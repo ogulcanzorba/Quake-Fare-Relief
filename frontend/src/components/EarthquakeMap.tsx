@@ -1,14 +1,8 @@
 import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip } from "react-leaflet"
 import type { Earthquake, RouteSummary } from "../types"
+import { formatQuakeTime, magnitudeColor } from "../lib/quake"
 
 const TURKEY_CENTER: [number, number] = [39.0, 35.0]
-
-function magnitudeColor(magnitude: number): string {
-  if (magnitude >= 6) return "#dc2626"
-  if (magnitude >= 5) return "#f97316"
-  if (magnitude >= 4) return "#eab308"
-  return "#3b82f6"
-}
 
 function magnitudeRadius(magnitude: number): number {
   return Math.max(4, magnitude * 2.2)
@@ -29,7 +23,7 @@ export function EarthquakeMap({ earthquakes, routes, selectedRouteId }: Props) {
       className="h-full w-full rounded-lg"
     >
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıda bulunanlar'
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
@@ -48,11 +42,11 @@ export function EarthquakeMap({ earthquakes, routes, selectedRouteId }: Props) {
         >
           <Popup>
             <div className="text-sm">
-              {eq.is_test && <p className="font-semibold text-amber-600">🧪 TEST VERİSİ</p>}
+              {eq.is_test && <p className="font-semibold text-amber-600">🧪 TEST DATA</p>}
               <p className="font-semibold">{eq.location}</p>
-              <p>Büyüklük: M{eq.magnitude.toFixed(1)} ({eq.magnitude_type})</p>
-              <p>Derinlik: {eq.depth_km.toFixed(1)} km</p>
-              <p>{new Date(eq.occurred_at).toLocaleString("tr-TR")}</p>
+              <p>Magnitude: M{eq.magnitude.toFixed(1)} ({eq.magnitude_type})</p>
+              <p>Depth: {eq.depth_km.toFixed(1)} km</p>
+              <p>{formatQuakeTime(eq.occurred_at)}</p>
             </div>
           </Popup>
         </CircleMarker>

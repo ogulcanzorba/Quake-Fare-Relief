@@ -16,9 +16,11 @@ MAX_DISCOUNT_PERCENT = 35.0
 
 # A route is only eligible if its origin province was hit by a real,
 # affecting earthquake within this window and at/above this magnitude —
-# this is the "only tickets departing the affected city" rule.
+# this is the "only tickets departing the affected city" rule. Smaller
+# earthquakes are still ingested and shown in the UI; they just don't
+# trigger a discount.
 ELIGIBILITY_WINDOW_HOURS = 72.0
-ELIGIBILITY_MIN_MAGNITUDE = 4.0
+ELIGIBILITY_MIN_MAGNITUDE = 6.0
 
 
 class ModelNotTrainedError(Exception):
@@ -42,7 +44,7 @@ class DiscountResult:
 def _load_model(model_path: Path = MODEL_PATH):
     if not model_path.exists():
         raise ModelNotTrainedError(
-            f"Urgency modeli bulunamadı ({model_path}). Önce şunu çalıştırın: "
+            f"Urgency model not found ({model_path}). Train it first with: "
             "python -m app.ml.train_urgency_model"
         )
     import joblib
@@ -102,8 +104,9 @@ def evaluate_route(
             eligible=False,
             route_id=route.id,
             reason=(
-                f"Son {ELIGIBILITY_WINDOW_HOURS:.0f} saatte {route.origin_city} için "
-                f"M{ELIGIBILITY_MIN_MAGNITUDE}+ bir deprem kaydı yok"
+                f"No M{ELIGIBILITY_MIN_MAGNITUDE:.1f}+ earthquake in {route.origin_city} "
+                f"in the last {ELIGIBILITY_WINDOW_HOURS:.0f} hours — discounts start at "
+                f"M{ELIGIBILITY_MIN_MAGNITUDE:.1f}"
             ),
         )
 
@@ -123,7 +126,10 @@ def evaluate_route(
     return DiscountResult(
         eligible=True,
         route_id=route.id,
-        reason=f"{route.origin_city} için M{earthquake.magnitude} deprem (eventID {earthquake.event_id})",
+        reason=(
+            f"M{earthquake.magnitude:.1f} earthquake in {route.origin_city} "
+            f"(eventID {earthquake.event_id})"
+        ),
         triggering_earthquake=earthquake,
         features=features,
         urgency_score=urgency_score,
